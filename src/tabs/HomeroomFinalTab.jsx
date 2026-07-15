@@ -5,14 +5,21 @@ import { fmt } from '../components/StatGrid.jsx'
 import { isIncomplete, isFailingAchievement, earlyWarning, detectDrops, tiedRankGroups, examVsPerfGap, isGradeBoundary, DEFAULT_THRESHOLDS } from '../utils/analysis.js'
 import { mean, stdev, zScore } from '../utils/stats.js'
 import { gradeBoundaries } from '../utils/grading.js'
+import Simulator from './Simulator.jsx'
 
 // 담임 · 학기말 성적 (데이터: C + D). round1B/round2B는 추이·조기경보 보강용(선택).
-export default function HomeroomFinalTab({ c, d, round1B, round2B, settings }) {
+export default function HomeroomFinalTab({ c, d, round1B, round2B, settings, cohorts }) {
   const gradeSystem = settings?.gradeSystem ?? 5
   const students = useMemo(() => d?.data.students ?? c?.data.students ?? [], [d, c])
   const subjectsD = useMemo(() => d?.data.subjects ?? [], [d])
   const subjectsC = useMemo(() => c?.data.subjects ?? [], [c])
   const subjectList = useMemo(() => (subjectsD.length ? subjectsD : subjectsC.map((s) => ({ key: s.key, name: s.name }))), [subjectsD, subjectsC])
+
+  // 시뮬레이터용 코호트: 이 반 과목들을 과목별 코호트(E 우선, 없으면 D)로 매핑.
+  const simCohorts = useMemo(
+    () => subjectList.map((s) => cohorts?.get(s.key)).filter(Boolean),
+    [subjectList, cohorts],
+  )
 
   const [studentIdx, setStudentIdx] = useState(0)
   const student = students[studentIdx]
@@ -247,8 +254,15 @@ export default function HomeroomFinalTab({ c, d, round1B, round2B, settings }) {
         )}
       </section>
 
+      <section>
+        <h3>학기말 성적 시뮬레이터</h3>
+        {simCohorts.length
+          ? <Simulator cohorts={simCohorts} defaultSettings={settings} />
+          : <p className="note">시뮬레이션에 필요한 데이터(D 또는 E)가 없습니다.</p>}
+      </section>
+
       <section className="deferred-note">
-        <p>학기말 성적 시뮬레이터는 5단계, 세특 초안 자동생성·PDF 리포트는 후속 단계에서 구현됩니다.</p>
+        <p>세특 초안 자동생성·PDF 리포트는 후속 단계에서 구현됩니다.</p>
       </section>
     </div>
   )

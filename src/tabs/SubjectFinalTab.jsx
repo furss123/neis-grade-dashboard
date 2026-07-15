@@ -12,11 +12,12 @@ import {
 } from '../utils/analysis.js'
 import { mean, stdev, histogram } from '../utils/stats.js'
 import { gradeBoundaries } from '../utils/grading.js'
+import Simulator from './Simulator.jsx'
 
 const studentMatchKey = (name) => String(name ?? '').trim()
 
 // 교과 · 학기말 성적 (데이터: E + C 취합). group: { subjectKey, subjectName, e, cs }
-export default function SubjectFinalTab({ group, settings }) {
+export default function SubjectFinalTab({ group, settings, cohorts }) {
   const gradeSystem = settings?.gradeSystem ?? 5
   const e = group.e
   const students = useMemo(() => e?.data.students ?? [], [e])
@@ -216,8 +217,15 @@ export default function SubjectFinalTab({ group, settings }) {
         </section>
       )}
 
+      <section>
+        <h3>학기말 성적 시뮬레이터</h3>
+        {cohorts?.get(group.subjectKey)
+          ? <Simulator cohorts={[cohorts.get(group.subjectKey)]} defaultSettings={settings} />
+          : <p className="note">시뮬레이션에 필요한 데이터가 없습니다.</p>}
+      </section>
+
       <section className="deferred-note">
-        <p>학기말 성적 시뮬레이터는 5단계, 세특 초안 자동생성·PDF 리포트는 후속 단계에서 구현됩니다.</p>
+        <p>세특 초안 자동생성·PDF 리포트는 후속 단계에서 구현됩니다.</p>
       </section>
     </div>
   )

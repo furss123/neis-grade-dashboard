@@ -6,6 +6,60 @@ function classNum(meta) {
 }
 
 /**
+ * 시뮬레이터용 과목별 코호트 구성. 석차 재계산은 수강생 전체가 있어야 정확하므로
+ * E(과목 전체 강의실)를 우선 사용하고, 없으면 D(단일 반)로 대체(근사).
+ * @returns {Map<string, {subjectKey, subjectName, weights, students, enrolled, source, complete, hasRank}>}
+ */
+export function buildCohorts(files) {
+  const ok = files.filter((f) => f.recognized)
+  const cohorts = new Map()
+
+  // 1) E 파일 — 과목 전체 수강생(완전 코호트)
+  for (const f of ok.filter((f) => f.type === 'E')) {
+    const key = f.data.subject?.key
+    if (!key || cohorts.has(key)) continue
+    cohorts.set(key, {
+      subjectKey: key,
+      subjectName: f.data.subject.name,
+      weights: f.data.weights,
+      students: f.data.students.map((s) => ({ name: s.name, cls: s.cls, no: s.no, items: { round1: s.round1, round2: s.round2, perf: s.perf } })),
+      enrolled: f.data.students.length,
+      source: 'E',
+      complete: true,
+      hasRank: true,
+    })
+  }
+
+  // 2) D 파일 — E가 없는 과목만 단일 반으로 대체(근사)
+  for (const f of ok.filter((f) => f.type === 'D')) {
+    for (const subj of f.data.subjects) {
+      if (cohorts.has(subj.key)) continue
+      const weights = { round1: subj.weights.round1, round2: subj.weights.round2, perf: subj.cols.perf.map((p) => ({ name: p.name, weight: p.weight })) }
+      const students = f.data.students
+        .map((s) => {
+          const rec = s.subjects[subj.key]
+          return rec ? { name: s.name, no: s.no, items: { round1: rec.round1, round2: rec.round2, perf: rec.perf }, enrolled: rec.enrolled, hasRank: rec.rank != null } : null
+        })
+        .filter(Boolean)
+      if (!students.length) continue
+      const enrolled = students[0].enrolled ?? students.length
+      cohorts.set(subj.key, {
+        subjectKey: subj.key,
+        subjectName: subj.name,
+        weights,
+        students: students.map((s) => ({ name: s.name, no: s.no, items: s.items })),
+        enrolled,
+        source: 'D',
+        complete: students.length >= enrolled,
+        hasRank: students.some((s) => s.hasRank),
+      })
+    }
+  }
+
+  return cohorts
+}
+
+/**
  * @param {Array} files parseArrayBuffer/parseFile 결과 배열(recognized 여부 무관)
  */
 export function deriveTabData(files) {

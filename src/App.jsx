@@ -8,7 +8,7 @@ import HomeroomFinalTab from './tabs/HomeroomFinalTab.jsx'
 import SubjectRoundTab from './tabs/SubjectRoundTab.jsx'
 import SubjectFinalTab from './tabs/SubjectFinalTab.jsx'
 import GrowthTrendTab from './tabs/GrowthTrendTab.jsx'
-import { deriveTabData, computeTabActivation } from './state/derive.js'
+import { deriveTabData, computeTabActivation, buildCohorts } from './state/derive.js'
 import { DEFAULT_SETTINGS } from './state/index.js'
 
 function App() {
@@ -18,6 +18,7 @@ function App() {
 
   const derived = useMemo(() => deriveTabData(files), [files])
   const activation = useMemo(() => computeTabActivation(derived), [derived])
+  const cohorts = useMemo(() => buildCohorts(files), [files])
 
   function handleParsed(results) {
     setFiles((prev) => [...prev, ...results])
@@ -37,6 +38,7 @@ function App() {
             round1B={derived.homeroom.round1}
             round2B={derived.homeroom.round2}
             settings={settings}
+            cohorts={cohorts}
           />
         ) : <EmptyTab need="C(학기말 성적 종합일람표) 또는 D(전과목 성적 일람표)" />
       case 'subject-round1':
@@ -44,7 +46,7 @@ function App() {
       case 'subject-round2':
         return derived.subject.round2.length ? <SubjectRoundTab files={derived.subject.round2} prevFiles={derived.subject.round1} round={2} /> : <EmptyTab need="A(2차 정기시험 교과목별 일람표)" />
       case 'subject-final':
-        return derived.subject.final.length ? <SubjectFinalTab group={derived.subject.final[0]} settings={settings} /> : <EmptyTab need="E(과목 정기시험/수행평가 성적 일람표)" />
+        return derived.subject.final.length ? <SubjectFinalTab group={derived.subject.final[0]} settings={settings} cohorts={cohorts} /> : <EmptyTab need="E(과목 정기시험/수행평가 성적 일람표)" />
       case 'growth-trend':
         return <GrowthTrendTab semesterCount={files.length ? 1 : 0} />
       default:
