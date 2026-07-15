@@ -40,6 +40,22 @@ const gradeArrow = (base, sim) => {
   return sim < base ? ' ▲' : ' ▼' // 등급/석차는 숫자가 작을수록 좋음
 }
 
+const ACHIEVEMENT_RANK = { A: 5, B: 4, C: 3, D: 2, E: 1 }
+
+// 변화 방향에 따른 강조 클래스. higherIsBetter=false면 숫자가 작을수록(석차·등급) 좋음.
+function changeClass(base, sim, { higherIsBetter = true, achievement = false } = {}) {
+  if (base == null || sim == null) return ''
+  if (achievement) {
+    const b = ACHIEVEMENT_RANK[base] ?? 0
+    const s = ACHIEVEMENT_RANK[sim] ?? 0
+    if (s === b) return ''
+    return s > b ? 'sim-chg-good' : 'sim-chg-bad'
+  }
+  if (sim === base) return ''
+  const improved = higherIsBetter ? sim > base : sim < base
+  return improved ? 'sim-chg-good' : 'sim-chg-bad'
+}
+
 // 학기말 성적 시뮬레이터. cohorts: 과목별 코호트 배열(1개 이상).
 export default function Simulator({ cohorts, defaultSettings }) {
   const list = cohorts.filter(Boolean)
@@ -165,14 +181,14 @@ export default function Simulator({ cohorts, defaultSettings }) {
           <table className="data-table sim-result-table">
             <thead><tr><th></th><th>현재</th><th>시뮬레이션</th></tr></thead>
             <tbody>
-              <tr><td>원점수</td><td>{fmt(base?.score)}</td><td className={sim?.score !== base?.score ? 'sim-chg' : ''}>{fmt(sim?.score)}</td></tr>
-              <tr><td>성취도</td><td>{base?.achievement ?? '–'}</td><td className={sim?.achievement !== base?.achievement ? 'sim-chg' : ''}>{sim?.achievement ?? '–'}</td></tr>
+              <tr><td>원점수</td><td>{fmt(base?.score)}</td><td className={changeClass(base?.score, sim?.score)}>{fmt(sim?.score)}</td></tr>
+              <tr><td>성취도</td><td>{base?.achievement ?? '–'}</td><td className={changeClass(base?.achievement, sim?.achievement, { achievement: true })}>{sim?.achievement ?? '–'}</td></tr>
               {settings.hasRank ? (
                 <>
                   <tr><td>석차</td><td>{base?.rank ?? '–'}{base?.tied > 1 ? `(${base.tied})` : ''}/{total}</td>
-                    <td className={sim?.rank !== base?.rank ? 'sim-chg' : ''}>{sim?.rank ?? '–'}{sim?.tied > 1 ? `(${sim.tied})` : ''}/{total}{gradeArrow(base?.rank, sim?.rank)}</td></tr>
+                    <td className={changeClass(base?.rank, sim?.rank, { higherIsBetter: false })}>{sim?.rank ?? '–'}{sim?.tied > 1 ? `(${sim.tied})` : ''}/{total}{gradeArrow(base?.rank, sim?.rank)}</td></tr>
                   <tr><td>석차등급</td><td>{base?.grade ?? '–'}</td>
-                    <td className={sim?.grade !== base?.grade ? 'sim-chg' : ''}>{sim?.grade ?? '–'}{gradeArrow(base?.grade, sim?.grade)}</td></tr>
+                    <td className={changeClass(base?.grade, sim?.grade, { higherIsBetter: false })}>{sim?.grade ?? '–'}{gradeArrow(base?.grade, sim?.grade)}</td></tr>
                 </>
               ) : (
                 <tr><td>석차·등급</td><td colSpan={2} className="note" style={{ textAlign: 'left' }}>전체 수강생 데이터(E 또는 전 반 C) 필요 — 원점수·성취도만 시뮬레이션</td></tr>

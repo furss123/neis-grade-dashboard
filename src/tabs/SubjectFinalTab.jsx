@@ -187,7 +187,7 @@ export default function SubjectFinalTab({ group, settings, cohorts }) {
       {incompleteStudents.length > 0 && (
         <section>
           <h3>🚩 미이수 위험 (학업성취율 {DEFAULT_THRESHOLDS.incompleteCut * 100}% 미만, {incompleteStudents.length}명)</h3>
-          <ul className="warn-list">
+          <ul className="warn-list critical">
             {incompleteStudents.map((s, i) => <li key={i}>{s.cls}반 {s.no}번 {s.name} — 원점수 {fmt(s.computedScore)}</li>)}
           </ul>
         </section>

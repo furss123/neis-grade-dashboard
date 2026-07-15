@@ -38,7 +38,7 @@ export default function FileList({ files, onClear }) {
       <ul>
         {files.map((r, i) => (
           <li key={i} className={r.recognized ? 'ok' : 'bad'}>
-            <div className="fl-badge">{r.type ?? '?'}</div>
+            <div className={`fl-badge type-${r.type ?? 'none'}`}>{r.type ?? '?'}</div>
             <div className="fl-body">
               <div className="fl-name">{r.fileName}</div>
               <div className="fl-type">{r.typeLabel || FILE_TYPE_LABELS[r.type] || '인식 불가'}</div>

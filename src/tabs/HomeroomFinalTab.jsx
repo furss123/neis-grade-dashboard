@@ -158,7 +158,7 @@ export default function HomeroomFinalTab({ c, d, round1B, round2B, settings, coh
       {incompleteStudents.length > 0 && (
         <section>
           <h3>🚩 미이수 위험(학업성취율 {DEFAULT_THRESHOLDS.incompleteCut * 100}% 미만)</h3>
-          <ul className="warn-list">
+          <ul className="warn-list critical">
             {incompleteStudents.map((w, i) => (
               <li key={i}><b>{w.student.name}</b>: {w.incomplete.join(', ')}</li>
             ))}
@@ -243,10 +243,10 @@ export default function HomeroomFinalTab({ c, d, round1B, round2B, settings, coh
             <h4>과목 강약 프로파일 (Z-score 기반)</h4>
             <ResponsiveContainer width="100%" height={280}>
               <RadarChart data={radarData} outerRadius="75%">
-                <PolarGrid />
-                <PolarAngleAxis dataKey="subject" tick={{ fontSize: 11 }} />
-                <PolarRadiusAxis domain={[0, 6]} tick={{ fontSize: 10 }} />
-                <Radar dataKey="z" stroke="#4a7" fill="#4a7" fillOpacity={0.35} />
+                <PolarGrid stroke="var(--border)" />
+                <PolarAngleAxis dataKey="subject" tick={{ fontSize: 11, fill: 'var(--text-secondary)' }} />
+                <PolarRadiusAxis domain={[0, 6]} tick={{ fontSize: 10, fill: 'var(--text-muted)' }} />
+                <Radar dataKey="z" stroke="var(--series-1)" fill="var(--series-1)" fillOpacity={0.3} />
               </RadarChart>
             </ResponsiveContainer>
             <p className="note">중심=평균-3σ, 바깥쪽일수록 학급 평균 대비 강함(3=평균).</p>
