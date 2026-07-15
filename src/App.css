@@ -1,5 +1,5 @@
 .app-shell {
-  max-width: 960px;
+  max-width: 1100px;
   margin: 0 auto;
   padding: 2rem 1rem;
 }
@@ -35,6 +35,46 @@ header p { margin: 0 0 1.5rem; color: #666; font-size: 0.9rem; }
 .fl-sum { font-size: 0.8rem; color: #4a7; margin-top: 0.15rem; }
 .fl-warn { font-size: 0.78rem; color: #b56; margin-top: 0.2rem; }
 
+/* Tabs */
+.tabnav { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.5rem 0 1rem; border-bottom: 1px solid #e0e0e0; padding-bottom: 0.75rem; }
+.tabnav-btn { font-size: 0.85rem; padding: 0.4rem 0.8rem; border: 1px solid #ccc; border-radius: 8px; background: #fff; cursor: pointer; }
+.tabnav-btn.active { background: #4a7; color: #fff; border-color: #4a7; }
+.tabnav-btn.disabled { opacity: 0.4; cursor: not-allowed; }
+
+.tab-panel { margin-top: 1rem; }
+.tab-panel h2 { font-size: 1.25rem; margin: 0 0 0.2rem; }
+.tab-sub { color: #777; font-size: 0.85rem; margin: 0 0 1.2rem; }
+.tab-panel section { margin-bottom: 1.8rem; }
+.tab-panel h3 { font-size: 1.02rem; margin: 0 0 0.6rem; }
+.tab-panel h4 { font-size: 0.92rem; margin: 0.8rem 0 0.4rem; }
+
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
+.section-head select { font-size: 0.85rem; padding: 0.25rem 0.4rem; border-radius: 6px; border: 1px solid #ccc; }
+
+.note { font-size: 0.82rem; color: #777; margin: 0.4rem 0; }
+.deferred-note { border-top: 1px dashed #ccc; padding-top: 0.8rem; }
+.deferred-note p { color: #999; font-size: 0.82rem; }
+
+/* Stat grid */
+.stat-grid { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.8rem; }
+.stat-card { flex: 1 1 120px; padding: 0.6rem 0.8rem; border: 1px solid #e5e5e5; border-radius: 10px; background: #fafafa; }
+.stat-label { font-size: 0.75rem; color: #888; }
+.stat-value { font-size: 1.15rem; font-weight: 700; margin-top: 0.1rem; }
+
+/* Table */
+.table-wrap { overflow-x: auto; margin-bottom: 0.6rem; }
+.data-table { border-collapse: collapse; width: 100%; font-size: 0.83rem; white-space: nowrap; }
+.data-table th, .data-table td { border: 1px solid #e5e5e5; padding: 0.35rem 0.55rem; text-align: center; }
+.data-table thead th { background: #f2f2f2; font-weight: 600; }
+.data-table tbody tr:nth-child(even) { background: #fafafa; }
+.data-table tr.hl { background: #fdecec; }
+
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 720px) { .two-col { grid-template-columns: 1fr; } }
+
+.warn-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.35rem; font-size: 0.85rem; }
+.warn-list li { padding: 0.4rem 0.6rem; background: #fdf3ea; border: 1px solid #f0d9b8; border-radius: 8px; }
+
 @media (prefers-color-scheme: dark) {
   header p { color: #aaa; }
   .dropzone { border-color: #555; }
@@ -42,4 +82,15 @@ header p { margin: 0 0 1.5rem; color: #666; font-size: 0.9rem; }
   .filelist li.bad { background: #2a1e1e; border-color: #633; }
   .fl-type { color: #ddd; }
   .fl-head button { background: #2a2a2a; color: #ddd; border-color: #444; }
+
+  .tabnav { border-color: #333; }
+  .tabnav-btn { background: #2a2a2a; color: #ddd; border-color: #444; }
+  .tab-sub, .note, .deferred-note p { color: #aaa; }
+  .section-head select { background: #2a2a2a; color: #ddd; border-color: #444; }
+  .stat-card { background: #1e1e1e; border-color: #333; }
+  .data-table th, .data-table td { border-color: #333; }
+  .data-table thead th { background: #262626; }
+  .data-table tbody tr:nth-child(even) { background: #1c1c1c; }
+  .data-table tr.hl { background: #3a2323; }
+  .warn-list li { background: #332a1c; border-color: #5a4726; }
 }

@@ -70,11 +70,11 @@ export function isFailingAchievement(label) {
 }
 
 /**
- * 한 과목(코호트) 점수 배열의 통계 묶음 + 분포/상하위.
+ * 한 과목(코호트) 점수 배열의 통계 묶음 + 분포.
  * @param {number[]} scores
- * @param {object} opts { maxScore, topN, histBin }
+ * @param {object} opts { maxScore, histBin }
  */
-export function subjectStats(scores, { maxScore = 100, topN = 5, histBin = 10 } = {}) {
+export function subjectStats(scores, { maxScore = 100, histBin = 10 } = {}) {
   const d = S.describe(scores)
   return {
     ...d,
@@ -90,7 +90,7 @@ export function subjectStats(scores, { maxScore = 100, topN = 5, histBin = 10 } 
  */
 export function analyzeSubject(students, getScore, { maxScore = 100, higherIsBetter = true, topN = 5, histBin = 10 } = {}) {
   const scores = students.map(getScore)
-  const stats = subjectStats(scores, { maxScore, topN, histBin })
+  const stats = subjectStats(scores, { maxScore, histBin })
   const zs = S.zScores(scores)
   const ranks = S.competitionRanks(scores, higherIsBetter)
   const rows = students.map((student, i) => ({
