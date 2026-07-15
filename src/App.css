@@ -3,3 +3,43 @@
   margin: 0 auto;
   padding: 2rem 1rem;
 }
+header h1 { margin: 0 0 0.25rem; font-size: 1.6rem; }
+header p { margin: 0 0 1.5rem; color: #666; font-size: 0.9rem; }
+
+.dropzone {
+  border: 2px dashed #bbb;
+  border-radius: 12px;
+  padding: 2.5rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.dropzone.over { border-color: #4a7; background: rgba(68,170,119,0.06); }
+.dz-title { margin: 0 0 0.4rem; font-weight: 600; }
+.dz-sub { margin: 0; color: #888; font-size: 0.82rem; }
+
+.filelist { margin-top: 1.5rem; }
+.fl-head { display: flex; align-items: center; justify-content: space-between; }
+.fl-head h2 { font-size: 1.05rem; margin: 0; }
+.fl-head button { font-size: 0.8rem; padding: 0.3rem 0.7rem; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer; }
+
+.filelist ul { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.6rem; }
+.filelist li { display: flex; gap: 0.75rem; padding: 0.75rem 0.9rem; border: 1px solid #e5e5e5; border-radius: 10px; background: #fafafa; }
+.filelist li.bad { border-color: #e6b0b0; background: #fdf3f3; }
+.fl-badge { flex: 0 0 auto; width: 30px; height: 30px; border-radius: 7px; background: #4a7; color: #fff; font-weight: 700; display: grid; place-items: center; }
+.filelist li.bad .fl-badge { background: #c66; }
+.fl-body { min-width: 0; }
+.fl-name { font-weight: 600; font-size: 0.9rem; word-break: break-all; }
+.fl-type { font-size: 0.85rem; color: #333; }
+.fl-meta { font-size: 0.8rem; color: #777; margin-top: 0.15rem; }
+.fl-sum { font-size: 0.8rem; color: #4a7; margin-top: 0.15rem; }
+.fl-warn { font-size: 0.78rem; color: #b56; margin-top: 0.2rem; }
+
+@media (prefers-color-scheme: dark) {
+  header p { color: #aaa; }
+  .dropzone { border-color: #555; }
+  .filelist li { background: #1e1e1e; border-color: #333; }
+  .filelist li.bad { background: #2a1e1e; border-color: #633; }
+  .fl-type { color: #ddd; }
+  .fl-head button { background: #2a2a2a; color: #ddd; border-color: #444; }
+}
