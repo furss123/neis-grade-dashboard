@@ -1,16 +1,51 @@
-# React + Vite
+# 나이스 성적 분석
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+나이스(NEIS)에서 내려받은 성적 엑셀을 업로드하면 담임·교과 교사가 1차·2차·학기말 성적을 분석하는 웹앱입니다. 특정 학교·학급·과목에 종속되지 않는 범용 도구이며, **모든 처리는 브라우저 안에서만** 이루어집니다(성적 데이터가 서버로 전송되거나 저장되지 않음).
 
-Currently, two official plugins are available:
+배포: https://furss123.github.io/neis-grade-dashboard/
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 주요 기능
 
-## React Compiler
+- 나이스 5종 문서(A~E) 자동 판별 — 제목 문구만으로 인식, 학교/학년/반/과목/교사는 정규식으로 동적 추출
+- 담임·교과 × 1차/2차/학기말 탭: 학급/반별 통계, 분포 히스토그램, 상하위, 조기경보(급락·E등급), 미이수 위험, Z-score, 지필 vs 수행 괴리, 동석차, 석차등급 경계
+- 학기말 성적 시뮬레이터: 항목 점수를 바꾸면 원점수/성취도/석차/석차등급을 실시간 재계산 + "다음 등급까지 몇 점" 역산
+- 학생 개인별 A4 PDF 리포트(블록 단위 페이지네이션, 인쇄 대응)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## 지원 문서(나이스 화면 제목 기준)
 
-## Expanding the Oxlint configuration
+| 유형 | 문서 |
+|---|---|
+| A | 정기시험 교과목별 일람표 |
+| B | 정기시험 학급별 일람표 |
+| C | 학기말 성적 종합일람표 |
+| D | 전과목 성적 일람표(받은점수기준) |
+| E | [과목] 정기시험/수행평가 성적 일람표(받은점수기준) |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## 개발
+
+```bash
+npm install
+npm run dev      # 개발 서버
+npm run build    # 프로덕션 빌드
+npm test         # 회귀 테스트(합성 픽스처, 실데이터 불필요)
+npm run lint
+```
+
+## 회귀 검증
+
+- `npm test` — 순수 로직(통계·석차등급·시뮬레이터)과 파서(합성 나이스 레이아웃)를 검증. 실제 학생 데이터 없이 CI에서 자동 실행됩니다.
+- 실제 나이스 파일로 나이스 자체 값과 대조하려면(로컬 전용):
+
+  ```bash
+  node scripts/validate-real.mjs <파일들이 있는 폴더>
+  ```
+
+  학급평균(B footer), 원점수 공식(D), 석차등급(D), E↔D 원점수 산출을 나이스 값과 대조합니다. **실제 학생 파일은 저장소에 커밋하지 마세요.**
+
+## 배포
+
+`master`에 push하면 [.github/workflows/deploy.yml](.github/workflows/deploy.yml)이 테스트 → 빌드 → GitHub Pages 배포를 수행합니다. Pages 소스는 저장소 설정에서 **GitHub Actions**로 지정합니다.
+
+## 기술 스택
+
+React + Vite · SheetJS(xlsx) · Recharts · jsPDF + html2canvas · Vitest
