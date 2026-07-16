@@ -1,0 +1,79 @@
+/* 학생 개인별 PDF/인쇄 리포트 전용 스타일.
+   html2canvas·브라우저 인쇄 양쪽에서 예측 가능하도록 CSS 변수/color-mix 없이 명시적 색상만 사용하고
+   항상 라이트 테마로 고정한다. */
+
+.pdf-report {
+  width: 720px;
+  background: #ffffff;
+  color: #111111;
+  font-family: system-ui, 'Segoe UI', sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* 화면 밖 렌더용(생성 중에만 DOM에 존재) */
+.pdf-offscreen {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+}
+
+.pdf-block {
+  background: #ffffff;
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+
+.pdf-block h2 {
+  font-size: 15px;
+  margin: 0 0 8px;
+  color: #1a1a1a;
+  font-weight: 700;
+}
+
+.pdf-report .report-head {
+  border: none;
+  border-bottom: 2px solid #2a78d6;
+  border-radius: 0;
+  padding: 0 0 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.report-head .rh-title { font-size: 20px; font-weight: 700; margin: 0; color: #111; }
+.report-head .rh-meta { font-size: 12px; color: #555; text-align: right; }
+
+.pdf-info-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pdf-info-grid .cell { background: #f5f7fa; border-radius: 6px; padding: 6px 8px; }
+.pdf-info-grid .k { font-size: 11px; color: #777; }
+.pdf-info-grid .v { font-size: 14px; font-weight: 700; color: #111; }
+
+.pdf-table { border-collapse: collapse; width: 100%; font-size: 12px; }
+.pdf-table th, .pdf-table td { border: 1px solid #cccccc; padding: 4px 6px; text-align: center; }
+.pdf-table thead th { background: #eef2f8; font-weight: 700; color: #333; }
+.pdf-table td.subj { text-align: left; }
+.pdf-table td.fail { color: #c0392b; font-weight: 700; }
+
+.pdf-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.pdf-badge { font-size: 12px; padding: 3px 8px; border-radius: 12px; }
+.pdf-badge.warn { background: #fdf1dd; color: #9a6400; border: 1px solid #eccf97; }
+.pdf-badge.crit { background: #fbe6e6; color: #b02a2a; border: 1px solid #eec0c0; }
+.pdf-badge.ok { background: #e7f4ea; color: #217a3a; border: 1px solid #bfe2c8; }
+
+.pdf-note { font-size: 11px; color: #888; margin-top: 6px; }
+
+/* 레이더(직접 그린 SVG) */
+.radar-wrap { display: flex; justify-content: center; }
+
+/* 브라우저 인쇄(Ctrl+P) 보조 경로: 화면 요소는 숨기고 리포트만, 블록은 페이지 넘김 방지 */
+@media print {
+  @page { size: A4; margin: 15mm; }
+  body * { visibility: hidden; }
+  .pdf-report, .pdf-report * { visibility: visible; }
+  .pdf-report { position: absolute; left: 0; top: 0; width: 180mm; }
+  .pdf-offscreen { position: static; left: 0; }
+  .pdf-block { break-inside: avoid; page-break-inside: avoid; }
+  .pdf-break-before { break-before: page; page-break-before: always; }
+}

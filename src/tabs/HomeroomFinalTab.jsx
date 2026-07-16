@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer } from 'recharts'
 import DataTable from '../components/DataTable.jsx'
 import { fmt } from '../components/StatGrid.jsx'
@@ -6,6 +6,8 @@ import { isIncomplete, isFailingAchievement, earlyWarning, detectDrops, tiedRank
 import { mean, stdev, zScore } from '../utils/stats.js'
 import { gradeBoundaries } from '../utils/grading.js'
 import Simulator from './Simulator.jsx'
+import StudentReport from '../components/StudentReport.jsx'
+import { generatePdf } from '../utils/pdf.js'
 
 // 담임 · 학기말 성적 (데이터: C + D). round1B/round2B는 추이·조기경보 보강용(선택).
 export default function HomeroomFinalTab({ c, d, round1B, round2B, settings, cohorts }) {
@@ -122,6 +124,78 @@ export default function HomeroomFinalTab({ c, d, round1B, round2B, settings, coh
 
   const radarData = studentCard?.map((s) => ({ subject: s.name, z: s.z != null ? Math.round((s.z + 3) * 10) / 10 : 0 })) ?? []
 
+  // 과목별 학급 평균·표준편차(리포트 Z-score용, 학생마다 재계산 방지)
+  const subjectClassStats = useMemo(() => {
+    const src = c?.data.students ?? d?.data.students ?? []
+    const m = new Map()
+    for (const s of subjectList) {
+      const scores = src.map((stu) => stu.subjects[s.key]?.score).filter((x) => x != null)
+      m.set(s.key, { mean: mean(scores), std: stdev(scores) })
+    }
+    return m
+  }, [subjectList, c, d])
+
+  // PDF 리포트 생성
+  const reportRef = useRef(null)
+  const [report, setReport] = useState(null)
+  const [pdfBusy, setPdfBusy] = useState(false)
+  const [pdfProgress, setPdfProgress] = useState(null)
+
+  function buildReportForStudents(stuList) {
+    const reportMeta = { school: c?.meta.school ?? d?.meta.school ?? null, grade: c?.meta.grade ?? d?.meta.grade, klass: (c ?? d)?.meta.klass }
+    const students2 = stuList.map((stu) => {
+      const flags = perStudentFlags.find((f) => f.student === stu)
+      const rows = subjectList.map((s) => {
+        const rec = d ? stu.subjects?.[s.key] : c.data.students.find((x) => x.no === stu.no)?.subjects[s.key]
+        const cs = subjectClassStats.get(s.key)
+        if (!rec) return { name: s.name, round1: null, round2: null, score: null, achievement: null, rankGrade: null, rank: null, tied: null, enrolled: null, z: null }
+        return {
+          name: s.name,
+          round1: rec.round1 ?? null,
+          round2: rec.round2 ?? null,
+          score: rec.score ?? null,
+          achievement: rec.achievement ?? null,
+          rankGrade: rec.rankGrade ?? null,
+          rank: rec.rank ?? null,
+          tied: rec.tied ?? null,
+          enrolled: rec.enrolled ?? null,
+          z: rec.score != null && cs ? zScore(rec.score, cs.mean, cs.std) : null,
+        }
+      })
+      return { no: stu.no, name: stu.name, avg: mean(rows.map((r) => r.score)), incomplete: flags?.incomplete ?? [], warnings: flags?.reasons ?? [], rows }
+    })
+    const now = new Date()
+    const generatedAt = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`
+    return { meta: reportMeta, generatedAt, students: students2 }
+  }
+
+  useEffect(() => {
+    if (!report) return
+    let cancelled = false
+    ;(async () => {
+      setPdfBusy(true)
+      setPdfProgress(null)
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      try {
+        if (reportRef.current) {
+          await generatePdf(reportRef.current, {
+            filename: report.filename,
+            onProgress: (done, total) => { if (!cancelled) setPdfProgress({ done, total }) },
+          })
+        }
+      } finally {
+        if (!cancelled) { setPdfBusy(false); setPdfProgress(null); setReport(null) }
+      }
+    })()
+    return () => { cancelled = true }
+  }, [report])
+
+  const klassLabel = (c ?? d)?.meta.klass ? `${(c ?? d).meta.klass.num}${(c ?? d).meta.klass.kind}` : ''
+  function makeReport(stuList, filename) {
+    const built = buildReportForStudents(stuList)
+    setReport({ ...built, filename })
+  }
+
   if (!c && !d) return <div className="tab-panel"><p>C(학기말 종합일람표) 또는 D(전과목 성적 일람표) 파일을 업로드하세요.</p></div>
 
   return (
@@ -219,9 +293,18 @@ export default function HomeroomFinalTab({ c, d, round1B, round2B, settings, coh
       <section>
         <div className="section-head">
           <h3>학생 개인별 종합 카드</h3>
-          <select value={studentIdx} onChange={(e) => setStudentIdx(Number(e.target.value))}>
-            {students.map((s, i) => <option key={s.no} value={i}>{s.no}. {s.name}</option>)}
-          </select>
+          <div className="report-actions">
+            <select value={studentIdx} onChange={(e) => setStudentIdx(Number(e.target.value))}>
+              {students.map((s, i) => <option key={s.no} value={i}>{s.no}. {s.name}</option>)}
+            </select>
+            <button type="button" disabled={pdfBusy || !student} onClick={() => makeReport([student], `${klassLabel}_${student.no}_${student.name}_학기말리포트.pdf`)}>
+              이 학생 PDF
+            </button>
+            <button type="button" disabled={pdfBusy} onClick={() => makeReport(students, `${klassLabel}_전체_학기말리포트.pdf`)}>
+              반 전체 PDF ({students.length}명)
+            </button>
+            {pdfBusy && <span className="note">PDF 생성 중… {pdfProgress ? `${pdfProgress.done}/${pdfProgress.total}` : ''}</span>}
+          </div>
         </div>
         {studentCard && (
           <>
@@ -262,8 +345,14 @@ export default function HomeroomFinalTab({ c, d, round1B, round2B, settings, coh
       </section>
 
       <section className="deferred-note">
-        <p>세특 초안 자동생성·PDF 리포트는 후속 단계에서 구현됩니다.</p>
+        <p>세특 초안 자동생성은 후속 단계에서 구현됩니다.</p>
       </section>
+
+      {report && (
+        <div className="pdf-offscreen" aria-hidden="true">
+          <StudentReport report={report} innerRef={reportRef} />
+        </div>
+      )}
     </div>
   )
 }
